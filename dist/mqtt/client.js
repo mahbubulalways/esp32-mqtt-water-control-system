@@ -6,7 +6,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.initMQTT = void 0;
 const mqtt_1 = __importDefault(require("mqtt"));
 const motor_service_1 = require("../app/motor/motor.service");
-const client = mqtt_1.default.connect("mqtt://broker.hivemq.com");
+// t2QkJRMKb_eP77U
+// mahbubu_me
+const client = mqtt_1.default.connect("mqtts://8e1d0eefc02e44a3a0ddf5208780e8d9.s1.eu.hivemq.cloud:8883", {
+    username: "mahbubu_me",
+    password: "t2QkJRMKb_eP77U",
+    protocol: "mqtts",
+    rejectUnauthorized: false,
+});
 const initMQTT = async () => {
     const handleSensor = (0, motor_service_1.motorLogic)(client);
     client.on("connect", () => {
@@ -18,9 +25,13 @@ const initMQTT = async () => {
     client.on("message", async (topic, message) => {
         const data = message.toString();
         if (topic === "sensor/info") {
-            const sensor = JSON.parse(data);
-            console.log("📡 Sensor:", sensor);
-            handleSensor(sensor);
+            try {
+                const sensor = JSON.parse(data);
+                handleSensor(sensor);
+            }
+            catch (err) {
+                console.error("❌ Invalid sensor JSON:", data);
+            }
         }
         if (topic === "motor/mode") {
             console.log("⚙ Mode:", data);
